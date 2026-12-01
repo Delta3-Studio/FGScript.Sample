@@ -27,7 +27,7 @@ let states =
             action {
                 On ActionBegin { call "CheckThrowInvuln" }
                 On EachFrame { gain r.Stamina p.StaminaRecovery.Normal }
-                On ChangeSide { goto "turned" JumpMode.ForceFrame }
+                On ChangeSide { goto "turned" GotoMode.ForceFrame }
 
                 If(Query.LastState s.Cr.Neutral) {
                     animate Blend (a.Cr.Idle, a.St.Idle) 0 5
@@ -120,7 +120,7 @@ let states =
                     Unless(Query.Input { command D }) { exit }
                 }
 
-                On ChangeSide { goto "turned" JumpMode.ForceFrame }
+                On ChangeSide { goto "turned" GotoMode.ForceFrame }
 
                 If(Query.LastState(s.Cr.Guard, s.Cr.BlockStun)) {
                     animate a.Cr.Guard 34 44

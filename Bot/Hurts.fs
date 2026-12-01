@@ -164,11 +164,18 @@ let states =
                     ) {
                         requestState s.HitStun.WallBounce Args.Forward
                     }
-
-                    ElseIf(Args.HitStun.flagged HitFlags.WallSplat) { requestState s.HitStun.WallSplat }
                 }
 
-                If(Var.LastReceived.attackData != 0) { log "Custom hit value" Var.LastReceived.attackData }
+                On TouchCorner {
+                    If(
+                        Args.HitStun.flagged HitFlags.WallSplat
+                        .& (Query.HitFlagsComboOccurrences(HitFlags.WallSplat) .< 3)
+                    ) {
+                        requestState s.HitStun.WallSplat Args.Forward
+                    }
+                }
+
+                If(Var.TakenHit.arg Arg1 != 0) { log "Custom hit value" (Var.TakenHit.arg Arg1) }
 
                 animate a.HitStun.KnockBack 1 4
                 clear Var.Body.anchored
@@ -281,7 +288,7 @@ let states =
                 animate a.HitStun.WallBounce 0 2
 
                 launchTo
-                    Args.HitStun.sourceEntityId
+                    (Query.Entity.Fallback(Args.HitStun.sourceEntityId, Var.TakenHit.owner))
                     45<frames>
                     (LaunchArgs(Gravity = p.SlowGravity, MinDistance = 250, Height = 80, Offset = (100.0, 0.0)))
 

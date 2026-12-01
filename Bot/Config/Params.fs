@@ -6,6 +6,7 @@ module p =
     let BackWalkSpeed = -2.39
     let DashSpeed = 11.0
     let BackdashSpeed = -8.0
+    let AirDashSpeed = 14.0
 
     let FallGravity = 0.67
     let KnockGravity = 0.65

@@ -57,7 +57,7 @@ let main =
             input F (HP + HK)
         }
 
-        def NODE "Root" {
+        def NODE Root {
             selector
 
             nodes {

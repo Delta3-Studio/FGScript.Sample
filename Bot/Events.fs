@@ -8,7 +8,7 @@ let states =
         On INIT { log "INIT: Fight Bot" }
 
         On NEUTRAL {
-            clear Acc // LATER: probably not needed anymore
+            // clear Acc
             send Signal.Children (%"ChildMessageValue" + 10)
         }
 

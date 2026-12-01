@@ -186,7 +186,7 @@ let states =
                 set KnockUp (On(CounterHit, Punish)) (1, 12) p.SlowGravity
                 pushback (On(CounterHit, Punish)) 10
                 armorBreak
-                data 1
+                set Arg1 1
             }
 
             action {
@@ -284,6 +284,7 @@ let states =
                 move Upward 10
                 animate a.Sp.Tatsu.Start 12 13
                 move Upward 10
+                set BoxLayer.Layer2
                 animate a.Sp.Tatsu.Start 14 16
                 move Upward 10
 
@@ -373,8 +374,8 @@ let states =
                 resetAttackKnock Air
                 attack KnockBack (1, 8) p.FallGravity
                 hitAgain
+                attack Arg1 2
                 add JuggleLimit JuggleIncrease
-                attackData 2
                 playSound Sfx.Swing.HK
                 animate a.Sp.Tatsu.Loop 0 5
                 animate a.Sp.Tatsu.Loop 9 15
@@ -409,7 +410,7 @@ let states =
 
             trigger { command HCB KK }
 
-            let pushAmount = 170
+            let pushAmount = 220
 
             attack {
                 unique
@@ -427,15 +428,16 @@ let states =
                 set KnockUp (0.0, 2.5) p.KnockGravity
                 pushback OnBlock 60
                 pushbackFriction 100<percent>
+                transport At.Hint Axis.X
             }
 
             action {
                 On ActionBegin {
                     clear Vel.X
                     clear Gravity
-                    enable Intangible
                     disable ClashBox
-                    enable BoxLayer.Layer2
+                    enable Intangible
+                    set BoxLayer.Layer2 BoxLayer.Layer3
                     aura Vfx.Auras.EX
                     playSound Sfx.ActivateEX
                 }
@@ -535,7 +537,7 @@ let states =
                 playVoice v.Sp.Uppercut (Pitch 2<percent>)
 
                 phase Active
-                set Vel.X 2.5
+                set Vel.X 3
                 playSound Sfx.Swing.MP
                 animate a.Sp.Uppercut 6 8
 
@@ -587,7 +589,9 @@ let states =
                 }
 
                 phase Startup
-                animate a.Sp.Uppercut 0 3
+                animate a.Sp.Uppercut 0 1
+                set Vel.X 6
+                animate a.Sp.Uppercut 2 3
                 playVoice v.Sp.Uppercut (Pitch 2<percent>)
                 frame a.Sp.Uppercut 5
 
@@ -650,13 +654,16 @@ let states =
                 }
 
                 phase Startup
-                animate a.Sp.Uppercut 0 3
+                animate a.Sp.Uppercut 0 1
+                set Vel.X 8
+                animate a.Sp.Uppercut 2 3
+
                 playVoice v.Sp.Uppercut (Pitch 2<percent>)
                 set Vel.X 10
                 animate a.Sp.Uppercut 4 5
 
                 phase Active
-                set Vel.X 5
+                set Vel.X 4
                 playSound Sfx.Swing.HP
                 animate a.Sp.Uppercut 6 8
 
@@ -736,7 +743,7 @@ let states =
                 playVoice v.Sp.Uppercut (Pitch 2<percent>)
 
                 phase Active
-                set Vel.X 5.5
+                set Vel.X 5.8
                 playSound Sfx.Swing.HP
                 animate a.Sp.Uppercut 6 8
 
@@ -900,12 +907,11 @@ let states =
                 gain r.Energy 45
                 set Stun.MaxLevel
                 set JuggleLimit p.JL.Specials
+                set JuggleIncrease 2
                 set BlockStun 16<frames>
                 set KnockBack (7, 10) p.FallGravity
                 set HitFlags.WallSplat
-
-                set KnockBack (On(Punish)) (25, 9) p.SlowGravity
-                set (On(Punish)) HitFlags.WallBounce
+                set KnockBack (On(Punish)) (10, 12) p.FallGravity
             }
 
             action {
@@ -964,8 +970,8 @@ let states =
                 set JuggleLimit p.JL.ExSpecials
                 set BlockStun 12<frames>
                 set KnockBack (26.0, 9.5) p.SlowGravity
-                armorBreak
                 set HitFlags.WallBounce
+                armorBreak
             }
 
             action {
@@ -1026,6 +1032,8 @@ let states =
                 command QCB LK
                 motionLenience 16<frames>
             }
+
+            transitions { t.airDashCancellable }
 
             attack {
                 light
@@ -1091,6 +1099,8 @@ let states =
                 motionLenience 16<frames>
             }
 
+            transitions { t.airDashCancellable }
+
             attack {
                 medium
                 kick
@@ -1120,7 +1130,7 @@ let states =
                 motionLenience 16<frames>
             }
 
-            transitions { t.specialDashCancellable }
+            transitions { t.airDashCancellable }
 
             attack {
                 heavy
@@ -1146,6 +1156,8 @@ let states =
             require Airborne
             condition (var Position.Y .>= 50)
             cost r.Energy 100
+
+            transitions { t.airDashCancellable }
 
             trigger {
                 command QCB KK

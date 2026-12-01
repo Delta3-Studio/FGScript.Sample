@@ -166,6 +166,7 @@ let states =
                 kara s.Jump.Backward
                 empty karaFrames t.airNormals
                 t.airborneSpecials
+                s.Dash.Air
             }
 
             next s.Jump.Landing
@@ -216,6 +217,7 @@ let states =
                 kara karaFrames t.allSpecials
                 empty karaFrames t.airNormals
                 t.airborneSpecials
+                s.Dash.Air
             }
 
             next s.Jump.Landing
@@ -262,6 +264,7 @@ let states =
                 kara karaFrames t.allSpecials
                 empty karaFrames t.airNormals
                 s.Sp.DiveKick.EX
+                s.Dash.Air
             }
 
             next s.Jump.Landing
@@ -300,8 +303,9 @@ let states =
             allow Meta.Block.All When cancelableStart
 
             transitions {
+                condition cancelableStart
                 empty 1<frames> t.allAttacks
-                empty 1<frames> s.Cr.Neutral When cancelableStart
+                empty 1<frames> s.Cr.Neutral
             }
 
             action {
@@ -315,7 +319,7 @@ let states =
                         pass
                     }
 
-                    set cancelableStart (Query.LastState t.allJumps)
+                    set cancelableStart (Query.LastState(t.allJumps, s.Dash.Air))
                     Unless(cancelableStart) { phase Recovery }
                 }
 
@@ -396,6 +400,55 @@ let states =
 
                 set Acc.X (5 %= -p.BackdashSpeed)
                 animate a.Dash.B 12 22
+            }
+        }
+
+        def STATE s.Dash.Air {
+            stance Airborne
+            category Movement
+
+            require Airborne
+            condition (var Position.Y .>= 80)
+            cost r.Stamina 100
+            next s.Jump.Landing
+
+            trigger {
+                strict false
+                command F F
+            }
+
+            let falling = var ()
+
+            transitions {
+                condition falling
+                t.airNormals
+                t.airborneSpecials
+            }
+
+            action {
+                On ActionBegin {
+                    stop
+                    clear falling
+                    aura Vfx.Auras.White 6<frames>
+                    playSound Sfx.Blink
+                }
+
+                animate a.Dash.Air 0 4
+                set Vel.X (40 %= p.AirDashSpeed)
+                frame a.Dash.Air 5
+                playSound Sfx.Dash
+
+                set Vel.X p.AirDashSpeed
+                frame a.Dash.Air 5 5<times>
+
+                set Gravity p.Gravity
+                set Friction (5 %= p.AirDashSpeed)
+                frame a.Dash.Air 5 5<times>
+
+                set falling
+                On Landing { exit }
+                animate a.Dash.Air 10 14
+                Loop { frame }
             }
         }
     }

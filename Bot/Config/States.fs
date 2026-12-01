@@ -98,10 +98,16 @@ module s =
         RollBackward = "WakeUp.Roll.B"
     |}
 
-    let Walk = {| F = "Walk.F"; B = "Walk.B" |}
-    let Dash = {| F = "Dash.F"; B = "Dash.B" |}
+
     let Taunt = {| Hurry = "Taunt.Hurry" |}
     let PushBlock = "PushBlock"
+    let Walk = {| F = "Walk.F"; B = "Walk.B" |}
+
+    let Dash = {|
+        F = "Dash.F"
+        B = "Dash.B"
+        Air = "Dash.Air.F"
+    |}
 
     let Anim = {|
         Outro = {|

@@ -1,5 +1,6 @@
 module PrototypeFighter.Scripts.Bot.Projectiles
 
+open FGScript.Domain
 open PrototypeFighter.Scripts
 open FGScript
 
@@ -16,7 +17,7 @@ let main = [
         }
 
         On DESTROYED {
-            effect Vfx.Fireball.Hit
+            effect Vfx.Fireball.Hit [ (Scale(Axis.XYZ, 1.5)) ]
             log "END: Projectile"
         }
 
@@ -30,7 +31,7 @@ let main = [
         On Clash {
             log "CLASH: Projectile" Args.OnClash.otherEntityId
             playSound Sfx.Clash
-
+            effect Vfx.Fireball.Hit
             If(Args.OnClash.priority .> Args.OnClash.otherPriority) { pass }
             destroy
         }
@@ -46,21 +47,23 @@ let main = [
 
         On(Parent, NEUTRAL) { log "OWNER: Is Neutral" }
 
-        attack {
-            projectile
-            damage 70
-            damage r.Stamina 18 OnBlock
-            gain r.Energy 25
-            set Stun.Level[3]
-            set HitStopTaken 0<frames>
-            set JuggleLimit p.JL.Specials
-            set Air KnockBack (3, 9) p.Gravity
-            hitEffect OriginPoint Vfx.HitEffect.Fire
-        }
+        def STATE Root {
+            attack {
+                damage 70
+                damage r.Stamina 18 OnBlock
+                gain r.Energy 25
+                set Stun.Level[3]
+                set HitStopTaken 0<frames>
+                set JuggleLimit p.JL.Specials
+                set Air KnockBack (3, 9) p.Gravity
+                hitEffect OriginPoint Vfx.HitEffect.Fire
+            }
 
-        action {
-            frame 300<times>
-            log "SPOIL: Projectile"
+            action {
+                On ActionBegin { loadParentStateInfo }
+                frame 300<times>
+                log "SPOIL: Projectile"
+            }
         }
     }
 
@@ -75,13 +78,14 @@ let main = [
             Timer 3<frames> { disable BoxLayer.Layer2 }
         }
 
-        On DESTROYED { effect Vfx.Fireball.Hit }
+        On DESTROYED { effect Vfx.Fireball.Hit [ (Scale(Axis.XYZ, 1.5)) ] }
         On DidContact { call "NextHit" }
 
         On LeaveScreen { destroy }
 
         On Clash {
             playSound Sfx.Clash
+            effect Vfx.Fireball.Hit
             If(Args.OnClash.priority .> Args.OnClash.otherPriority) { pass }
             call "NextHit"
         }
@@ -102,22 +106,24 @@ let main = [
             hitAgain
         }
 
-        attack {
-            projectile
-            damage 40
-            damage r.Stamina 16 OnBlock
-            gain r.Energy 10
-            set Stun.Level[3]
-            set JuggleLimit p.JL.ExSpecials
-            set KnockBack (2, 6) 0.85
-            pushback OnHit 30
-            pushbackLinear
-            hitEffect OriginPoint Vfx.HitEffect.Fire
-        }
+        def STATE Root {
+            attack {
+                damage 40
+                damage r.Stamina 16 OnBlock
+                gain r.Energy 10
+                set Stun.Level[3]
+                set JuggleLimit p.JL.ExSpecials
+                set KnockBack (2, 6) 0.85
+                pushback OnHit 30
+                pushbackLinear
+                hitEffect OriginPoint Vfx.HitEffect.Fire
+            }
 
-        action {
-            On(DidHit, GotBlocked) { log "Available Hits" hitCount }
-            frame 240<times>
+            action {
+                On ActionBegin { loadParentStateInfo }
+                On(DidHit, GotBlocked) { log "Available Hits" hitCount }
+                frame 240<times>
+            }
         }
     }
 
@@ -134,7 +140,7 @@ let main = [
             Timer 3<frames> { disable BoxLayer.Layer2 }
         }
 
-        On DESTROYED { effect Vfx.Fireball.Hit [ (Scale(Axis.XYZ, 2)) ] }
+        On DESTROYED { effect Vfx.Fireball.Hit [ (Scale(Axis.XYZ, 2.0)) ] }
         On LeaveScreen { destroy }
 
         On(GotBlocked, DidArmorHit) { call "NextHit" }
@@ -150,6 +156,7 @@ let main = [
 
         On Clash {
             playSound Sfx.Clash
+            effect Vfx.Fireball.Hit
             If(Args.OnClash.priority .> Args.OnClash.otherPriority) { pass }
             call "NextHit"
         }
@@ -177,23 +184,27 @@ let main = [
             hitAgain
         }
 
-        attack {
-            projectile
-            damage 80
-            damage r.Stamina 24 OnBlock
-            maxScaling 30<percent>
-            armorBreak
-            set Stun.Level[5]
-            set HitStopTaken (frames Stun.Level[5].HitStun)
-            set KnockBack (2, 6) 0.85
-            pushback OnHit 30
-            pushbackLinear
-            hitEffect OriginPoint Vfx.HitEffect.Fire
-        }
+        def STATE Root {
+            category Super
 
-        action {
-            On DidContact { log "Available Hits" hitCount }
-            frame 240<times>
+            attack {
+                damage 70
+                damage r.Stamina 24 OnBlock
+                maxScaling 30<percent>
+                armorBreak
+                set Stun.Level[5]
+                set HitStopTaken (frames Stun.Level[5].HitStun)
+                set KnockBack (2, 6) 0.85
+                pushback OnHit 30
+                pushbackLinear
+                hitEffect OriginPoint Vfx.HitEffect.Fire
+            }
+
+            action {
+                On ActionBegin { loadParentStateInfo }
+                On DidContact { log "Available Hits" hitCount }
+                frame 240<times>
+            }
         }
     }
 ]

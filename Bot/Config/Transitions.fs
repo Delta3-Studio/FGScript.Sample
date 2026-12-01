@@ -83,6 +83,7 @@ module t =
         transitions {
             Dash.F
             Dash.B
+            Dash.Air
         }
 
     let regularThrows =
@@ -104,8 +105,17 @@ module t =
     let specialDashCancellable =
         chainTo Dash.F {
             cancelWindow 22<frames>
-            before 30<frames>
+            before 45<frames>
             require Stand
             cost r.Stamina 200
+            call "StaminaCancelBlink"
+        }
+
+    let airDashCancellable =
+        chainTo Dash.Air {
+            cancelWindow 22<frames>
+            before 30<frames>
+            require Airborne
+            cost r.Stamina 50
             call "StaminaCancelBlink"
         }

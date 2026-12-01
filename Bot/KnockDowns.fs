@@ -16,7 +16,7 @@ let states =
             let isSoftKnockDown =
                 CalcOp.HasFlag(Arg1, HitFlags.SoftKnockDown) .& !isHardKnockDown
 
-            let fromThrow = Var.LastReceived.attackMode === AttackMode.Throw
+            let fromThrow = Var.TakenHit.mode === AttackMode.Throw
 
             action {
                 If isSoftKnockDown { exit }

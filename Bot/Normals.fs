@@ -103,6 +103,16 @@ let states =
 
             trigger { command HP }
 
+            let fullyCharged = var ()
+            let chargeBend = var ()
+            let chargeTime = 20
+
+            transitions {
+                condition fullyCharged
+                chain t.allSupers
+                chain s.Dash.F
+            }
+
             attack {
                 heavy
                 strike
@@ -118,10 +128,6 @@ let states =
                 freeze (On(CounterHit, Punish)) 8<frames>
                 freezeSlowMotion
             }
-
-            let chargeBend = var ()
-            let fullyCharged = var ()
-            let chargeTime = 20
 
             action {
                 On ActionBegin {
@@ -402,6 +408,7 @@ let states =
                 set Stun.Medium
                 set JuggleLimit p.JL.Normals
                 initialScaling 95<percent>
+                pushback 30
             }
 
             action {
@@ -450,8 +457,8 @@ let states =
                 set Stun.Level[6]
                 extra HitStun 2<frames>
                 set JuggleLimit p.JL.Normals
-                set KnockUp (On Punish) (1.5, 15.0) p.FallGravity
-                set KnockUp (On CounterHit) (1.5, 8.5) p.FallGravity
+                set Air KnockUp (On Punish) (1.5, 15.0) p.FallGravity
+                set Air KnockUp (On CounterHit) (1.5, 8.5) p.FallGravity
             }
 
             action {
@@ -610,6 +617,8 @@ let states =
                 command LP
             }
 
+            transitions { t.airDashCancellable }
+
             attack {
                 light
                 punch
@@ -648,7 +657,10 @@ let states =
                 command MP
             }
 
-            transitions { chain t.airborneSpecials }
+            transitions {
+                chain t.airborneSpecials
+                t.airDashCancellable
+            }
 
             attack {
                 medium
@@ -692,6 +704,8 @@ let states =
                 command HP
             }
 
+            transitions { t.airDashCancellable }
+
             attack {
                 heavy
                 punch
@@ -700,7 +714,7 @@ let states =
                 gain r.Energy 35
                 set Stun.Heavy
                 set JuggleLimit p.JL.Normals
-                set (On(CounterHit, Punish)) HitFlags.SpikeDown
+                set (On(CounterHit, Punish)) HitFlags.SpikeDown HitFlags.GroundBounce
             }
 
             action {
@@ -891,8 +905,7 @@ let states =
                 set JuggleStart 2
                 set JuggleIncrease 3
                 set JuggleLimit 10
-                pushback OnHit 60
-                pushbackLinear
+                pushback OnHit 40
                 addScaling 10<percent>
             }
 
@@ -995,7 +1008,7 @@ let states =
                 set Stun.Heavy
                 set JuggleStart 2
                 set JuggleLimit 10
-                set KnockUp (1.5, 13.0) p.FallGravity
+                set KnockUp (1.2, 14.0) p.FallGravity
                 pushback OnHit 50
             }
 

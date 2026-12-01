@@ -2,7 +2,12 @@
 
 module a =
     let Walk = {| F = "walk_f"; B = "walk_b" |}
-    let Dash = {| F = "dash_f"; B = "dash_b" |}
+
+    let Dash = {|
+        F = "dash_f"
+        B = "dash_b"
+        Air = "dash_air_f"
+    |}
 
     let St = {|
         Idle = "st_idle"
