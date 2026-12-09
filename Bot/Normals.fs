@@ -302,6 +302,7 @@ let states =
                 pushback OnBlock 25
                 pushback OnHit 40
                 pushbackFriction 80<percent>
+                set Air KnockBack (On(CounterHit, Punish)) (5, 8.5) p.SlowGravity
                 set (On Punish) HitFlags.CausesCrumple
                 hitSound (On Punish) Sfx.Hit.Power
                 hitSpark (On Punish) Vfx.HitSpark.PunishCrumple
@@ -489,7 +490,7 @@ let states =
             transitions {
                 chain s.Cr.LP
                 chain s.St.LP
-                empty 15<frames> 4<skip> s.Cr.LK
+                after 15<frames> 4<skip> s.Cr.LK
             }
 
             attack {

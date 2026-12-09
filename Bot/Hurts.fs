@@ -232,8 +232,8 @@ let states =
 
                 fitAnimate stunTime a.HitStun.KnockBack 1 14
                 On Landing { exit }
-                animate Blend (a.HitStun.KnockBack, 14) a.HitStun.Air.Flipout 5 20
-                animate a.HitStun.Air.Flipout 21 35
+                animate Blend (a.HitStun.KnockBack, 14) (a.HitStun.Air.Flipout, 5) 0 10
+                animate a.HitStun.Air.Flipout 1 35
                 Loop { frame a.HitStun.Air.Flipout 36 }
             }
         }
@@ -288,7 +288,7 @@ let states =
                 animate a.HitStun.WallBounce 0 2
 
                 launchTo
-                    (Query.Entity.Fallback(Args.HitStun.sourceEntityId, Var.TakenHit.owner))
+                    (Query.Entity.Fallback(Args.HitStun.source, Var.TakenHit.owner))
                     45<frames>
                     (LaunchArgs(Gravity = p.SlowGravity, MinDistance = 250, Height = 80, Offset = (100.0, 0.0)))
 
@@ -441,7 +441,7 @@ let states =
                 skipRelease
             }
 
-            transitions { empty 3<frames> s.PushBlock }
+            transitions { after 3<frames> s.System.PushBlock }
 
             let total = Var.Entity.stunFrames + Var.stopFrames
 
@@ -471,7 +471,7 @@ let states =
                 skipRelease
             }
 
-            transitions { empty 3<frames> s.PushBlock }
+            transitions { after 3<frames> s.System.PushBlock }
 
             let deg = var ()
             let total = var ()

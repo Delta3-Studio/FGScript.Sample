@@ -6,8 +6,8 @@ open PrototypeFighter.Scripts
 
 let main =
     def BEHAVIOR {
-        let oneEnergy = res r.Energy .>= 100
-        let fullEnergy = res r.Energy .>= 300
+        let oneEnergy = r.Energy .>= 100
+        let fullEnergy = r.Energy .>= 300
 
         init Difficult.Easy {
             set "aggression" 30<percent>
@@ -53,7 +53,7 @@ let main =
 
         On DidBlock {
             Chance 25<percent>
-            If(res r.Stamina .>= 150)
+            If(r.Stamina .>= 150)
             input F (HP + HK)
         }
 
@@ -85,14 +85,14 @@ let main =
 
         def NODE "RollForward" {
             chance 20<percent>
-            condition (res r.Stamina .>= 10)
+            condition (r.Stamina .>= 10)
             condition (Var.frontCornerDistance .> 100)
             actions { input F 60<times> }
         }
 
         def NODE "RollBackward" {
             chance 20<percent>
-            condition (res r.Stamina .>= 10)
+            condition (r.Stamina .>= 10)
             condition (Var.backCornerDistance .> 100)
             actions { input B 60<times> }
         }

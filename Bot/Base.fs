@@ -30,26 +30,22 @@ let states =
                 On ChangeSide { goto "turned" GotoMode.ForceFrame }
 
                 If(Query.LastState s.Cr.Neutral) {
-                    animate Blend (a.Cr.Idle, a.St.Idle) 0 5
-                    animate a.St.Idle 6 frameCount
+                    animate Blend a.Cr.Idle a.St.Idle 0 5
                     goto loop
                 }
 
                 If(Query.LastStance Crouch) {
-                    animate Blend (a.Cr.Idle, a.St.Idle) 0 5
-                    animate a.St.Idle 6 frameCount
+                    animate Blend a.Cr.Idle a.St.Idle 0 5
                     goto loop
                 }
 
                 If(Query.LastState s.Walk.F) {
-                    animate Blend (a.Walk.F, a.St.Idle) 0 5
-                    animate a.St.Idle 6 frameCount
+                    animate Blend a.Walk.F a.St.Idle 0 5
                     goto loop
                 }
 
                 If(Query.LastState s.Walk.B) {
-                    animate Blend (a.Walk.B, a.St.Idle) 0 5
-                    animate a.St.Idle 6 frameCount
+                    animate Blend a.Walk.B a.St.Idle 0 5
                     goto loop
                 }
 
@@ -84,6 +80,7 @@ let states =
                 }
 
                 goto loop
+
                 label "turned"
                 animate a.St.Turn 0 7
                 goto loop
@@ -138,8 +135,7 @@ let states =
                 }
 
                 Unless(Query.LastStance Crouch) {
-                    animate Blend (a.St.Idle, a.Cr.Idle) 0 8
-                    animate a.Cr.Idle 9 100
+                    animate Blend a.St.Idle a.Cr.Idle 0 8
                     goto "loop"
                 }
 
@@ -184,7 +180,7 @@ let states =
             }
 
             action {
-                On EachFrame { If !(Var.Entity.inProximityGuard .& (Query.Input { B })) { exit } }
+                On EachFrame { If !(Var.Entity.inProximityGuard .& (Query.input B)) { exit } }
                 animate a.St.Guard 1 11
                 Loop { animate a.St.Guard 12 33 }
             }
@@ -207,57 +203,9 @@ let states =
             }
 
             action {
-                On EachFrame { If(!(Var.Entity.inProximityGuard .& (Query.Input { DB }))) { exit } }
+                On EachFrame { If(!(Var.Entity.inProximityGuard .& (Query.input DB))) { exit } }
                 animate a.Cr.Guard 1 11
                 Loop { animate a.Cr.Guard 12 33 }
-            }
-        }
-
-        def STATE s.PushBlock {
-            stance Stand
-            category Special
-            cost r.Stamina 150
-
-            trigger { command F (HP + HK) }
-
-            attack {
-                strike
-                damage 0
-                force Hit
-                pushback OnHit 60
-                pushback OnBlock 25
-                pushbackTime OnHit 12<frames>
-                pushbackFriction 100<percent>
-                set BlockStun 20<frames>
-                set HitStop 9<frames>
-                armorBreak
-                set KnockBack (6, 8) 0.8
-                set HitFlags.SoftKnockDown
-            }
-
-            action {
-                On ActionBegin {
-                    enable FullyInvuln 20<frames>
-                    enable BoxLayer.Layer2
-                    playSound Sfx.Blink
-                    playSound Sfx.ActivateEX
-                    effect Vfx.Blink Target.Self [ Translate(Axis.Y, 80) ]
-                }
-
-                phase Startup
-                frame a.Sp.Fireball 1
-                freeze 5<frames>
-                move Forward 10
-                fitAnimate (num 10) a.Sp.Fireball 5 29
-                move Forward 10
-                frame a.Sp.Fireball 30
-                move Forward 10
-
-                phase Active
-                animate a.Sp.Fireball 31 33
-
-                phase Recovery
-                fitAnimate (num 37) a.Sp.Fireball 45 65
             }
         }
 
@@ -303,7 +251,8 @@ let states =
                     disable HurtBox GrabBox
                 }
 
-                animate Blend (a.St.Idle, 1) a.HitStun.Crumple 1 20
+                animate Blend (a.St.Idle, 1) a.HitStun.Crumple 1 8
+                animate a.HitStun.Crumple 1 20
                 animate a.HitStun.Crumple 20 55
                 effect Vfx.Dust Floor [ Translate(Axis.X, -40); Rotate(Axis.Z, -15.<deg>) ]
                 effect Vfx.Dust Floor [ Translate(Axis.X, 60); Rotate(Axis.Z, -165.<deg>) ]
@@ -325,12 +274,120 @@ let states =
                 allowedGap 5<frames>
             }
 
+            trigger { command Extra2 }
+
             action {
                 animate a.Taunt.Hurry 0 30
                 playVoice v.Outro.Taunt (Pitch 2<percent>)
                 animate a.Taunt.Hurry 31 100
                 gain r.Energy 100
-                animate a.Taunt.Hurry 101 120
+                animate a.Taunt.Hurry 101 110
+                animate Blend (a.Taunt.Hurry, 110) a.St.Idle 0 10
+            }
+        }
+
+        def STATE s.System.PushBlock {
+            stance Stand
+            category Special
+            cost r.Stamina 150
+
+            trigger { command F (HP + HK) }
+
+            attack {
+                strike
+                damage 0
+                force Hit
+                pushback OnHit 60
+                pushback OnBlock 25
+                pushbackTime OnHit 12<frames>
+                pushbackFriction 100<percent>
+                set BlockStun 20<frames>
+                set HitStop 9<frames>
+                armorBreak
+                set KnockBack (6, 8) 0.8
+                set HitFlags.SoftKnockDown
+            }
+
+            action {
+                On ActionBegin {
+                    enable FullyInvuln 20<frames>
+                    enable BoxLayer.Layer2
+                    playSound Sfx.ActivateEX
+                    playSound Sfx.Blink
+                    effect Vfx.Blink Target.Self [ Translate(Axis.Y, 80) ]
+                }
+
+                phase Startup
+                frame a.Sp.Fireball 1
+                freeze 5<frames>
+                move Forward 10
+                fitAnimate (num 10) a.Sp.Fireball 5 29
+                move Forward 10
+                frame a.Sp.Fireball 30
+                move Forward 10
+
+                phase Active
+                animate a.Sp.Fireball 31 33
+
+                phase Recovery
+                fitAnimate (num 37) a.Sp.Fireball 45 65
+            }
+        }
+
+        def STATE s.System.DashBreak {
+            stance Stand
+            category Movement
+            cost r.Stamina 100
+            allow Meta.Block.All When (Var.currentFrame .> 8)
+
+            trigger {
+                command (MP + MK)
+                lenience 4<frames>
+                strict false
+            }
+
+            transitions {
+                after 5<frames> s.Dash.F
+                after 8<frames> s.Dash.B
+                after 8<frames> t.allAttacks
+                after 8<frames> t.allJumps
+            }
+
+            let carryMomentum = var ()
+
+            action {
+                On ActionBegin {
+                    clear carryMomentum
+                    aura Vfx.Auras.White 2<frames>
+                    playSound Sfx.Blink
+                    playSound Sfx.Blink
+                    gainCooldown r.Stamina 90<frames>
+                }
+
+                On GotHit { clear carryMomentum }
+                On GotThrown { clear carryMomentum }
+                On DidBlock { clear carryMomentum }
+
+                On ActionEnd {
+                    If(carryMomentum) {
+                        log "apply" Var.currentFrame
+                        applyMomentum
+                    }
+
+                    Else {
+                        log "STOP" Var.currentFrame
+                        stop
+                    }
+                }
+
+                phase Recovery
+                set Vel.X (95 %= p.DashSpeed)
+                animate Blend a.Dash.F a.Cr.Idle 0 4
+                set Friction (Calc.Slice(5<percent>, Vel.X))
+                animate a.Cr.Idle 5 8
+                set carryMomentum
+                log "carry" carryMomentum
+                animate Blend a.Cr.Idle a.St.Idle 0 5
             }
         }
 
@@ -343,7 +400,7 @@ let states =
             aura Vfx.Auras.White 6<frames>
             playSound Sfx.Blink
             gainCooldown r.Stamina 60<frames>
-            attackAddDamageScaling 5<percent>
+            attackDamageAddScaling 5<percent>
         }
 
         def FUNC "SpecialCancelBlink" {
@@ -351,8 +408,8 @@ let states =
             playSound Sfx.Blink
             effect Vfx.Blink At.Center
             gainCooldown r.Stamina 150<frames>
-            attackAddDamageScaling 10<percent>
+            attackDamageAddScaling 10<percent>
         }
 
-        def FUNC "ApplyMinDamageScaling" { attackMinDamageScaling Arg1 }
+        def FUNC "ApplyMinDamageScaling" { attackDamageMinScaling Arg1 }
     }

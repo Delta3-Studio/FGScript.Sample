@@ -100,8 +100,12 @@ module s =
 
 
     let Taunt = {| Hurry = "Taunt.Hurry" |}
-    let PushBlock = "PushBlock"
     let Walk = {| F = "Walk.F"; B = "Walk.B" |}
+
+    let System = {|
+        PushBlock = "PushBlock"
+        DashBreak = "DashBreak"
+    |}
 
     let Dash = {|
         F = "Dash.F"

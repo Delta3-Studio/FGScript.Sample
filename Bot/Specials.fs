@@ -410,7 +410,10 @@ let states =
 
             trigger { command HCB KK }
 
-            let pushAmount = 220
+            transitions {
+                t.specialDashCancellable
+                chain t.allSupers
+            }
 
             attack {
                 unique
@@ -430,6 +433,8 @@ let states =
                 pushbackFriction 100<percent>
                 transport At.Hint Axis.X
             }
+
+            let pushAmount = 220
 
             action {
                 On ActionBegin {
@@ -582,6 +587,8 @@ let states =
                 set Air KnockBack (3, 11) p.FallGravity
             }
 
+            transitions { t.airDashCancellable }
+
             action {
                 On ActionEnd {
                     clear Vel
@@ -699,6 +706,9 @@ let states =
             trigger { command DP PP }
 
             transitions {
+                t.specialDashCancellable
+                chain t.allSupers
+
                 chainTo s.Sp.DiveKick.EX {
                     cancelWindow 45<frames>
                     lenience 12<frames>

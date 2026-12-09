@@ -29,7 +29,7 @@ let main = [
         }
 
         On Clash {
-            log "CLASH: Projectile" Args.OnClash.otherEntityId
+            log "CLASH: Projectile" Args.OnClash.entity
             playSound Sfx.Clash
             effect Vfx.Fireball.Hit
             If(Args.OnClash.priority .> Args.OnClash.otherPriority) { pass }
@@ -146,7 +146,7 @@ let main = [
         On(GotBlocked, DidArmorHit) { call "NextHit" }
 
         On DidHit {
-            If(IsAny(Args.OnHit.reactionType, [ HitReaction.Counter; HitReaction.Punish ])) {
+            If(IsAny(Args.OnHit.reaction, [ HitReaction.Counter; HitReaction.Punish ])) {
                 set counterHit
                 log "Fireball on counter or punish" counterHit
             }

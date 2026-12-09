@@ -2,6 +2,7 @@ module PrototypeFighter.Scripts.Bot.Movement
 
 open FGScript
 open PrototypeFighter.Scripts
+open PrototypeFighter.Scripts.Macros
 
 let states =
     def PARTIAL {
@@ -26,11 +27,12 @@ let states =
             }
 
             action {
-                On ActionEnd { set Vel.X 0 }
+                On ActionBegin { clear Friction }
+                On ActionEnd { clear Vel.X }
 
                 On EachFrame {
                     gain r.Stamina p.StaminaRecovery.Fast
-                    Unless(Query.Input { F }) { exit }
+                    Unless(Query.input F) { exit }
                 }
 
                 // the first frame has 25% of the horizontal speed
@@ -56,10 +58,10 @@ let states =
                     goto "walk"
                 }
 
-                animate Blend (a.St.Idle, a.Walk.F) 0 10
+                animate Blend a.St.Idle a.Walk.F 0 10
 
                 label "walk"
-                animate a.Walk.F 11 17
+                animate a.Walk.F 1 17
                 playSound Sfx.FootStep
                 animate a.Walk.F 18 46
                 playSound Sfx.FootStep
@@ -98,11 +100,12 @@ let states =
             }
 
             action {
-                On ActionEnd { set Vel.X 0 }
+                On ActionBegin { clear Friction }
+                On ActionEnd { clear Vel.X }
 
                 On EachFrame {
                     gain r.Stamina p.StaminaRecovery.Slow
-                    Unless(Query.Input { B }) { exit }
+                    Unless(Query.input B) { exit }
                 }
 
                 // the first frame has 25% of the horizontal speed
@@ -128,10 +131,10 @@ let states =
                     goto "walk"
                 }
 
-                animate Blend (a.St.Idle, a.Walk.B) 0 10
+                animate Blend a.St.Idle a.Walk.B 0 10
 
                 label "walk"
-                animate a.Walk.B 11 19
+                animate a.Walk.B 1 19
                 playSound Sfx.FootStep
                 animate a.Walk.B 20 37
                 playSound Sfx.FootStep (Volume -8<Db>)
@@ -161,10 +164,10 @@ let states =
 
             transitions {
                 before karaFrames
-                kara t.allSpecials
-                kara s.Jump.Forward
-                kara s.Jump.Backward
-                empty karaFrames t.airNormals
+                before t.allSpecials
+                before s.Jump.Forward
+                before s.Jump.Backward
+                after karaFrames t.airNormals
                 t.airborneSpecials
                 s.Dash.Air
             }
@@ -176,6 +179,7 @@ let states =
 
                 On ActionBegin {
                     stance Stand
+                    clear Friction
                     enable ThrowInvuln 4<frames>
                 }
                 // 4 pre-jump frames
@@ -214,8 +218,8 @@ let states =
             }
 
             transitions {
-                kara karaFrames t.allSpecials
-                empty karaFrames t.airNormals
+                before karaFrames t.allSpecials
+                after karaFrames t.airNormals
                 t.airborneSpecials
                 s.Dash.Air
             }
@@ -227,6 +231,7 @@ let states =
 
                 On ActionBegin {
                     stance Stand
+                    clear Friction
                     enable ThrowInvuln 4<frames>
                 }
                 // 4 pre-jump frames
@@ -261,8 +266,8 @@ let states =
             }
 
             transitions {
-                kara karaFrames t.allSpecials
-                empty karaFrames t.airNormals
+                before karaFrames t.allSpecials
+                after karaFrames t.airNormals
                 s.Sp.DiveKick.EX
                 s.Dash.Air
             }
@@ -274,6 +279,7 @@ let states =
 
                 On ActionBegin {
                     stance Stand
+                    clear Friction
                     enable ThrowInvuln 4<frames>
                 }
                 // 4 pre-jump frames
@@ -304,14 +310,13 @@ let states =
 
             transitions {
                 condition cancelableStart
-                empty 1<frames> t.allAttacks
-                empty 1<frames> s.Cr.Neutral
+                after 1<frames> t.allAttacks
+                after 1<frames> s.Cr.Neutral
             }
 
             action {
                 On ActionBegin {
-                    clear Vel
-                    clear Gravity
+                    stop
 
                     If(Query.LastCategory Hitstun) {
                         set cancelableStart
@@ -341,16 +346,21 @@ let states =
             category Movement
 
             trigger { command F F }
+            trigger { command Extra1 }
 
-            transitions { kara karaFrames t.allSpecials }
+            transitions {
+                before karaFrames t.allSpecials
+                between (8<frames>, 12<frames>) s.System.DashBreak
+            }
 
             action {
-                On EachFrame { gain r.Stamina p.StaminaRecovery.Fast }
-
-                On ActionEnd {
-                    set Vel.X 0
-                    set Acc.X 0
+                On ActionBegin {
+                    clear Acc.X
+                    clear Vel.X
                 }
+
+                On ActionEnd { stop }
+                On EachFrame { gain r.Stamina p.StaminaRecovery.Fast }
 
                 set Vel.X (20 %= p.DashSpeed)
                 animate a.Dash.F 0 2
@@ -364,7 +374,7 @@ let states =
                 set Vel.X p.DashSpeed
                 animate a.Dash.F 6 10
 
-                set Acc.X (5 %= -p.DashSpeed)
+                set Friction (5 %= p.DashSpeed)
                 animate a.Dash.F 11 18
             }
         }
@@ -372,18 +382,20 @@ let states =
         def STATE s.Dash.B {
             stance Stand
             category Movement
-
+            priority 1
             trigger { command B B }
+            trigger { command (B + Extra1) }
 
-            transitions { kara karaFrames t.allSpecials }
+            transitions { before karaFrames t.allSpecials }
 
             action {
-                On EachFrame { gain r.Stamina p.StaminaRecovery.Slow }
-
-                On ActionEnd {
-                    set Vel.X 0
-                    set Acc.X 0
+                On ActionBegin {
+                    clear Acc.X
+                    clear Vel.X
                 }
+
+                On ActionEnd { stop }
+                On EachFrame { gain r.Stamina p.StaminaRecovery.Slow }
 
                 set Vel.X (20 %= p.BackdashSpeed)
                 frame a.Dash.B 0
@@ -398,7 +410,7 @@ let states =
                 set Vel.X p.BackdashSpeed
                 animate a.Dash.B 6 10
 
-                set Acc.X (5 %= -p.BackdashSpeed)
+                set Friction (5 %= p.BackdashSpeed)
                 animate a.Dash.B 12 22
             }
         }
@@ -406,15 +418,20 @@ let states =
         def STATE s.Dash.Air {
             stance Airborne
             category Movement
-
             require Airborne
-            condition (var Position.Y .>= 80)
+            priority 1
             cost r.Stamina 100
             next s.Jump.Landing
+            condition (var Position.Y .>= 80)
 
             trigger {
                 strict false
                 command F F
+            }
+
+            trigger {
+                strict false
+                command Extra1
             }
 
             let falling = var ()
@@ -429,8 +446,11 @@ let states =
                 On ActionBegin {
                     stop
                     clear falling
-                    aura Vfx.Auras.White 6<frames>
+                    aura Vfx.Auras.White 4<frames>
                     playSound Sfx.Blink
+
+                    strikeReaction CounterHit
+                    force Air KnockUp (3, 8) p.FallGravity
                 }
 
                 animate a.Dash.Air 0 4
@@ -447,7 +467,7 @@ let states =
 
                 set falling
                 On Landing { exit }
-                animate a.Dash.Air 10 14
+                fitAnimate Var.Body.currentFallFrames a.Dash.Air 10 14
                 Loop { frame }
             }
         }

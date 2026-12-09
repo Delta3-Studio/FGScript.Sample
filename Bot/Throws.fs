@@ -59,14 +59,14 @@ let states =
                 }
 
                 On DidThrow {
-                    If(remote (Args.OnThrow.otherEntityId, HasTag Tag.AutoThrowEscape)) {
-                        changeOtherState Args.OnThrow.otherEntityId s.RegularThrow.Escape
+                    If(remote (Args.OnThrow.entity, HasTag Tag.AutoThrowEscape)) {
+                        changeOtherState Args.OnThrow.entity s.RegularThrow.Escape
                         changeState s.RegularThrow.EscapePushed
                     }
 
-                    capture At.Hint Args.OnThrow.otherEntityId
+                    capture At.Hint Args.OnThrow.entity
                     playSound Sfx.Throw.Connected
-                    changeOtherState Args.OnThrow.otherEntityId s.RegularThrow.ForwardStun (args Args.OnThrow.reaction)
+                    changeOtherState Args.OnThrow.entity s.RegularThrow.ForwardStun (args Args.OnThrow.reaction)
                     changeState s.RegularThrow.ForwardExec (args Args.OnThrow.reaction)
                 }
 
@@ -179,14 +179,14 @@ let states =
                 }
 
                 On DidThrow {
-                    If(remote (Args.OnThrow.otherEntityId, HasTag Tag.AutoThrowEscape)) {
-                        changeOtherState Args.OnThrow.otherEntityId s.RegularThrow.Escape
+                    If(remote (Args.OnThrow.entity, HasTag Tag.AutoThrowEscape)) {
+                        changeOtherState Args.OnThrow.entity s.RegularThrow.Escape
                         changeState s.RegularThrow.EscapePushed
                     }
 
-                    capture At.Hint Args.OnThrow.otherEntityId
+                    capture At.Hint Args.OnThrow.entity
                     playSound Sfx.Throw.Connected
-                    changeOtherState Args.OnThrow.otherEntityId s.RegularThrow.ForwardStun (args Args.OnThrow.reaction)
+                    changeOtherState Args.OnThrow.entity s.RegularThrow.ForwardStun (args Args.OnThrow.reaction)
                     changeState s.RegularThrow.BackwardExec (args Args.OnThrow.reaction)
                 }
 

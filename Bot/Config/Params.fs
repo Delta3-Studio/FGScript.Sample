@@ -1,5 +1,7 @@
 namespace PrototypeFighter.Scripts.Bot
 
+open FGScript
+
 module p =
     let Gravity = 0.877
     let WalkSpeed = 3.525
@@ -32,8 +34,8 @@ module p =
     |}
 
 module r =
-    let Energy = "Energy"
-    let Stamina = "Stamina"
+    let Energy = res "Energy"
+    let Stamina = res "Stamina"
 
 module bones =
     let Hips = "mixamorig_Hips"
