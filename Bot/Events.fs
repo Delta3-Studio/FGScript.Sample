@@ -41,6 +41,6 @@ let states =
 
         On Signal.Children {
             log "MSG: Child" Arg1 Args.Last
-            set "ChildMessageValue" Arg1
+            set %"ChildMessageValue" Arg1
         }
     }

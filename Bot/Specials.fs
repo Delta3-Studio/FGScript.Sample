@@ -536,7 +536,9 @@ let states =
                 }
 
                 phase Startup
-                animate a.Sp.Uppercut 0 1
+                frame a.Sp.Uppercut 0
+                effect Vfx.TrailPunch Target.Self At.RightHand
+                frame a.Sp.Uppercut 1
                 frame a.Sp.Uppercut 3
                 frame a.Sp.Uppercut 5
                 playVoice v.Sp.Uppercut (Pitch 2<percent>)
@@ -598,6 +600,7 @@ let states =
                 phase Startup
                 animate a.Sp.Uppercut 0 1
                 set Vel.X 6
+                effect Vfx.TrailPunch Target.Self At.RightHand
                 animate a.Sp.Uppercut 2 3
                 playVoice v.Sp.Uppercut (Pitch 2<percent>)
                 frame a.Sp.Uppercut 5
@@ -663,6 +666,7 @@ let states =
                 phase Startup
                 animate a.Sp.Uppercut 0 1
                 set Vel.X 8
+                effect Vfx.TrailPunch Target.Self At.RightHand
                 animate a.Sp.Uppercut 2 3
 
                 playVoice v.Sp.Uppercut (Pitch 2<percent>)
@@ -746,7 +750,9 @@ let states =
                 }
 
                 phase Startup
-                animate a.Sp.Uppercut 0 1
+                frame a.Sp.Uppercut 0
+                frame a.Sp.Uppercut 1
+                effect Vfx.TrailPunch Target.Self At.RightHand
                 set Vel.X 10
                 frame a.Sp.Uppercut 3
                 frame a.Sp.Uppercut 5
@@ -1036,7 +1042,7 @@ let states =
             category Special
 
             require Airborne
-            condition (var Position.Y .>= 50)
+            condition (var Pos.Y .>= 50)
 
             trigger {
                 command QCB LK
@@ -1102,7 +1108,7 @@ let states =
             category Special
 
             require Airborne
-            condition (var Position.Y .>= 50)
+            condition (var Pos.Y .>= 50)
 
             trigger {
                 command QCB MK
@@ -1133,7 +1139,7 @@ let states =
             category Special
 
             require Airborne
-            condition (var Position.Y .>= 50)
+            condition (var Pos.Y .>= 50)
 
             trigger {
                 command QCB HK
@@ -1164,7 +1170,7 @@ let states =
             category Special
 
             require Airborne
-            condition (var Position.Y .>= 50)
+            condition (var Pos.Y .>= 50)
             cost r.Energy 100
 
             transitions { t.airDashCancellable }

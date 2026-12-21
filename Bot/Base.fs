@@ -30,22 +30,22 @@ let states =
                 On ChangeSide { goto "turned" GotoMode.ForceFrame }
 
                 If(Query.LastState s.Cr.Neutral) {
-                    animate Blend a.Cr.Idle a.St.Idle 0 5
+                    animate Blend a.Cr.Idle a.St.Idle 5
                     goto loop
                 }
 
                 If(Query.LastStance Crouch) {
-                    animate Blend a.Cr.Idle a.St.Idle 0 5
+                    animate Blend a.Cr.Idle a.St.Idle 5
                     goto loop
                 }
 
                 If(Query.LastState s.Walk.F) {
-                    animate Blend a.Walk.F a.St.Idle 0 5
+                    animate Blend a.Walk.F a.St.Idle 5
                     goto loop
                 }
 
                 If(Query.LastState s.Walk.B) {
-                    animate Blend a.Walk.B a.St.Idle 0 5
+                    animate Blend a.Walk.B a.St.Idle 5
                     goto loop
                 }
 
@@ -125,17 +125,17 @@ let states =
                 }
 
                 If(Query.LastState s.WakeUp.FaceUp) {
-                    animate Blend (a.WakeUp.FaceUp, 31) a.Cr.Idle 0 8
+                    animate Blend (a.WakeUp.FaceUp, 31) a.Cr.Idle 8
                     goto "loop"
                 }
 
                 If(Query.LastState s.WakeUp.FaceDown) {
-                    animate Blend (a.WakeUp.FaceDown, 31) a.Cr.Idle 0 8
+                    animate Blend (a.WakeUp.FaceDown, 31) a.Cr.Idle 8
                     goto "loop"
                 }
 
                 Unless(Query.LastStance Crouch) {
-                    animate Blend a.St.Idle a.Cr.Idle 0 8
+                    animate Blend a.St.Idle a.Cr.Idle 8
                     goto "loop"
                 }
 
@@ -158,7 +158,7 @@ let states =
                 set Gravity p.Gravity
                 On Landing { exit }
 
-                If(var Position.Y .> 60) { animate a.Jump.Neutral.Air 1 40 }
+                If(var Pos.Y .> 60) { animate a.Jump.Neutral.Air 1 40 }
                 Loop { frame }
             }
         }
@@ -251,7 +251,7 @@ let states =
                     disable HurtBox GrabBox
                 }
 
-                animate Blend (a.St.Idle, 1) a.HitStun.Crumple 1 8
+                animate Blend (a.St.Idle, 1) a.HitStun.Crumple 8 1<skip>
                 animate a.HitStun.Crumple 1 20
                 animate a.HitStun.Crumple 20 55
                 effect Vfx.Dust Floor [ Translate(Axis.X, -40); Rotate(Axis.Z, -15.<deg>) ]
@@ -282,7 +282,7 @@ let states =
                 animate a.Taunt.Hurry 31 100
                 gain r.Energy 100
                 animate a.Taunt.Hurry 101 110
-                animate Blend (a.Taunt.Hurry, 110) a.St.Idle 0 10
+                animate Blend (a.Taunt.Hurry, 110) a.St.Idle 10
             }
         }
 
@@ -382,12 +382,12 @@ let states =
 
                 phase Recovery
                 set Vel.X (95 %= p.DashSpeed)
-                animate Blend a.Dash.F a.Cr.Idle 0 4
+                animate Blend a.Dash.F a.Cr.Idle 4
                 set Friction (Calc.Slice(5<percent>, Vel.X))
                 animate a.Cr.Idle 5 8
                 set carryMomentum
                 log "carry" carryMomentum
-                animate Blend a.Cr.Idle a.St.Idle 0 5
+                animate Blend a.Cr.Idle a.St.Idle 5
             }
         }
 

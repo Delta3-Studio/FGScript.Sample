@@ -86,7 +86,7 @@ let states =
                         changeState s.HitStun.GroundBounce Args.Forward
                     }
 
-                    clear Position.Y
+                    clear Pos.Y
                     clear Vel.Y
                 }
 
@@ -103,7 +103,7 @@ let states =
             next s.LyingDown.FaceDown (args Args.HitStun.hitFlags)
 
             action {
-                On ActionBegin { clear Position.Y }
+                On ActionBegin { clear Pos.Y }
                 frame a.HitStun.Crumple 57
                 call "KnockLand" (args (Args.HitStun.flagged HitFlags.HardKnockDown))
                 animate a.HitStun.Crumple 58 65
@@ -135,7 +135,7 @@ let states =
 
             action {
                 On ActionBegin {
-                    clear Position.Y
+                    clear Pos.Y
                     stop
                 }
 
@@ -153,7 +153,7 @@ let states =
 
             action {
                 On ActionBegin {
-                    update Position.Y (Max(num 10))
+                    update Pos.Y (Max(num 10))
                     set Var.Body.anchored
                 }
 
@@ -161,6 +161,7 @@ let states =
                     If(
                         Args.HitStun.flagged HitFlags.WallBounce
                         .& !Query.HasHitFlagsInCombo(HitFlags.WallBounce)
+                        .& !Var.Entity.isDead
                     ) {
                         requestState s.HitStun.WallBounce Args.Forward
                     }
@@ -170,6 +171,7 @@ let states =
                     If(
                         Args.HitStun.flagged HitFlags.WallSplat
                         .& (Query.HitFlagsComboOccurrences(HitFlags.WallSplat) .< 3)
+                        .& !Var.Entity.isDead
                     ) {
                         requestState s.HitStun.WallSplat Args.Forward
                     }
@@ -195,7 +197,7 @@ let states =
 
             action {
                 On ActionBegin {
-                    update Position.Y (Max(num 15))
+                    update Pos.Y (Max(num 15))
                     set Var.Body.anchored
                 }
 
@@ -214,26 +216,27 @@ let states =
             updateDuringFrameStop
             next s.Jump.Landing
 
-            let stunTime = Calc.Min(Var.Entity.stunFrames, num 12) + Var.stopFrames
+            let stunTime = var ()
+            let stopTime = var ()
 
             action {
                 On ActionBegin {
                     set Gravity p.Gravity
-                    update Position.Y (Max(num 15))
+                    update Pos.Y (Max(num 15))
                     set Vel (-2, 14)
                 }
 
-                On ActionEnd {
-                    clear Gravity
-                    clear Vel
-                }
+                On ActionEnd { stop }
 
                 If Var.Entity.isDead { changeState s.HitStun.Air.Die }
+                set stunTime (Calc.Clamp(Var.Entity.stunFrames, num 1, num 12))
+                set stopTime Var.stopFrames
 
-                fitAnimate stunTime a.HitStun.KnockBack 1 14
+                fitAnimate stopTime a.HitStun.KnockBack 1 14
                 On Landing { exit }
-                animate Blend (a.HitStun.KnockBack, 14) (a.HitStun.Air.Flipout, 5) 0 10
-                animate a.HitStun.Air.Flipout 1 35
+
+                animate Blend (a.HitStun.KnockBack, num 14) (a.HitStun.Air.Flipout, num 10) stunTime 1<skip>
+                animate a.HitStun.Air.Flipout 11 35
                 Loop { frame a.HitStun.Air.Flipout 36 }
             }
         }
@@ -247,9 +250,7 @@ let states =
             action {
                 On ActionBegin {
                     stop
-                    clear Position.Y
-                    clear Vel.Y
-                    clear Gravity
+                    clear Pos.Y
                 }
 
                 frame a.HitStun.GroundBounce 0
@@ -279,7 +280,7 @@ let states =
                 playSound Sfx.KnockDown.Hard
                 pose a.HitStun.WallBounce 0
                 sub Origin.Y 30
-                If(FinalPosition.Y .< 80) { set FinalPosition.Y 80 }
+                If(FinalPos.Y .< 80) { set FinalPos.Y 80 }
                 effect Vfx.WallHit (ClosestWall 80) [ Rotate(Axis.Y, 75.<deg>) ]
                 frame
 
@@ -305,14 +306,14 @@ let states =
             category Hitstun
             skipMeta
             next s.HitStun.LandFront Args.Forward
-            condition (var Position.Y .>= 20)
+            condition (var Pos.Y .>= 20)
 
             action {
                 On ActionBegin { stop }
                 playSound Sfx.KnockDown.Soft
                 pose a.HitStun.WallBounce 0
                 sub Origin.Y 30
-                If(FinalPosition.Y .< 80) { set FinalPosition.Y 80 }
+                If(FinalPos.Y .< 80) { set FinalPos.Y 80 }
                 effect Vfx.WallHit (ClosestWall 80) [ Rotate(Axis.Y, 75.<deg>) ]
                 frame
 
@@ -331,7 +332,7 @@ let states =
 
                 label "landed"
                 clear Origin.Y
-                clear Position.Y
+                clear Pos.Y
                 fitAnimate (num 30) a.HitStun.Crumple 19 56
             }
         }
@@ -348,7 +349,7 @@ let states =
             action {
                 On ActionBegin {
                     set Gravity p.Gravity
-                    update Position.Y (Max(num 10))
+                    update Pos.Y (Max(num 10))
                     set Vel (-3, 12)
                 }
 
@@ -414,7 +415,7 @@ let states =
                 On ActionBegin {
                     stop
                     disable HurtBox
-                    update Position.Y (Max(num 10))
+                    update Pos.Y (Max(num 10))
                     set Gravity p.FallGravity
                     set Vel (-3, 10)
                 }

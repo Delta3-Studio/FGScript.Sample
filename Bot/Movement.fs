@@ -44,21 +44,21 @@ let states =
                 }
 
                 If(Query.LastCategory(Guard, Blockstun)) {
-                    animate Blend (a.St.Guard, 34) a.Walk.F 0 10
+                    animate Blend (a.St.Guard, 34) a.Walk.F 10
                     goto "walk"
                 }
 
                 If(Query.LastState s.WakeUp.FaceUp) {
-                    animate Blend (a.WakeUp.FaceUp, 31) a.Walk.F 0 10
+                    animate Blend (a.WakeUp.FaceUp, 31) a.Walk.F 10
                     goto "walk"
                 }
 
                 If(Query.LastState s.WakeUp.FaceDown) {
-                    animate Blend (a.WakeUp.FaceDown, 31) a.Walk.F 0 10
+                    animate Blend (a.WakeUp.FaceDown, 31) a.Walk.F 10
                     goto "walk"
                 }
 
-                animate Blend a.St.Idle a.Walk.F 0 10
+                animate Blend a.St.Idle a.Walk.F 10
 
                 label "walk"
                 animate a.Walk.F 1 17
@@ -117,21 +117,21 @@ let states =
                 }
 
                 If(Query.LastCategory(Guard, Blockstun)) {
-                    animate Blend (a.St.Guard, 34) a.Walk.B 0 10
+                    animate Blend (a.St.Guard, 34) a.Walk.B 10
                     goto "walk"
                 }
 
                 If(Query.LastState s.WakeUp.FaceUp) {
-                    animate Blend (a.WakeUp.FaceUp, 31) a.Walk.B 0 10
+                    animate Blend (a.WakeUp.FaceUp, 31) a.Walk.B 10
                     goto "walk"
                 }
 
                 If(Query.LastState s.WakeUp.FaceDown) {
-                    animate Blend (a.WakeUp.FaceDown, 31) a.Walk.B 0 10
+                    animate Blend (a.WakeUp.FaceDown, 31) a.Walk.B 10
                     goto "walk"
                 }
 
-                animate Blend a.St.Idle a.Walk.B 0 10
+                animate Blend a.St.Idle a.Walk.B 10
 
                 label "walk"
                 animate a.Walk.B 1 19
@@ -159,7 +159,7 @@ let states =
                 command U
                 lenience 0<frames>
                 skipRelease
-                condition (FinalPosition.Y == 0)
+                condition (FinalPos.Y == 0)
             }
 
             transitions {
@@ -214,7 +214,7 @@ let states =
                 command UF
                 lenience 0<frames>
                 skipRelease
-                condition (var Position.Y == 0)
+                condition (var Pos.Y == 0)
             }
 
             transitions {
@@ -262,7 +262,7 @@ let states =
                 command UB
                 lenience 0<frames>
                 skipRelease
-                condition (var Position.Y == 0)
+                condition (var Pos.Y == 0)
             }
 
             transitions {
@@ -345,20 +345,20 @@ let states =
             stance Stand
             category Movement
 
-            trigger { command F F }
+            trigger {
+                command F F
+                strict
+            }
+
             trigger { command Extra1 }
 
             transitions {
-                before karaFrames t.allSpecials
+                before karaFrames t.allSpecials When !Var.fromContactCancel
                 between (8<frames>, 12<frames>) s.System.DashBreak
             }
 
             action {
-                On ActionBegin {
-                    clear Acc.X
-                    clear Vel.X
-                }
-
+                On ActionBegin { stop }
                 On ActionEnd { stop }
                 On EachFrame { gain r.Stamina p.StaminaRecovery.Fast }
 
@@ -389,11 +389,7 @@ let states =
             transitions { before karaFrames t.allSpecials }
 
             action {
-                On ActionBegin {
-                    clear Acc.X
-                    clear Vel.X
-                }
-
+                On ActionBegin { stop }
                 On ActionEnd { stop }
                 On EachFrame { gain r.Stamina p.StaminaRecovery.Slow }
 
@@ -422,7 +418,7 @@ let states =
             priority 1
             cost r.Stamina 100
             next s.Jump.Landing
-            condition (var Position.Y .>= 80)
+            condition (var Pos.Y .>= 80)
 
             trigger {
                 strict false
