@@ -14,6 +14,8 @@ module p =
     let KnockGravity = 0.65
     let SlowGravity = 0.6
 
+    let KaraFrames = 4<frames>
+
     let Jump = {|
         VerticalSpeed = 18.0
         ForwardSpeed = 3.8

@@ -1,6 +1,5 @@
 module PrototypeFighter.Scripts.Bot.Projectiles
 
-open FGScript.Domain
 open PrototypeFighter.Scripts
 open FGScript
 
@@ -17,7 +16,7 @@ let main = [
         }
 
         On DESTROYED {
-            effect Vfx.Fireball.Hit [ (Scale(Axis.XYZ, 1.5)) ]
+            effect Vfx.Fireball.Hit { transform (Scale(Axis.XYZ, 1.5)) }
             log "END: Projectile"
         }
 
@@ -31,7 +30,7 @@ let main = [
         On Clash {
             log "CLASH: Projectile" Args.OnClash.entity
             playSound Sfx.Clash
-            effect Vfx.Fireball.Hit
+            effect Vfx.Fireball.Hit { }
             If(Args.OnClash.priority .> Args.OnClash.otherPriority) { pass }
             destroy
         }
@@ -78,14 +77,14 @@ let main = [
             Timer 3<frames> { disable BoxLayer.Layer2 }
         }
 
-        On DESTROYED { effect Vfx.Fireball.Hit [ (Scale(Axis.XYZ, 1.5)) ] }
+        On DESTROYED { effect Vfx.Fireball.Hit { transform (Scale(Axis.XYZ, 1.5)) } }
         On DidContact { call "NextHit" }
 
         On LeaveScreen { destroy }
 
         On Clash {
             playSound Sfx.Clash
-            effect Vfx.Fireball.Hit
+            effect Vfx.Fireball.Hit { }
             If(Args.OnClash.priority .> Args.OnClash.otherPriority) { pass }
             call "NextHit"
         }
@@ -140,7 +139,7 @@ let main = [
             Timer 3<frames> { disable BoxLayer.Layer2 }
         }
 
-        On DESTROYED { effect Vfx.Fireball.Hit [ (Scale(Axis.XYZ, 2.0)) ] }
+        On DESTROYED { effect Vfx.Fireball.Hit { transform (Scale(Axis.XYZ, 2.0)) } }
         On LeaveScreen { destroy }
 
         On(GotBlocked, DidArmorHit) { call "NextHit" }
@@ -156,7 +155,7 @@ let main = [
 
         On Clash {
             playSound Sfx.Clash
-            effect Vfx.Fireball.Hit
+            effect Vfx.Fireball.Hit { }
             If(Args.OnClash.priority .> Args.OnClash.otherPriority) { pass }
             call "NextHit"
         }

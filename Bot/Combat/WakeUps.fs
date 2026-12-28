@@ -1,9 +1,8 @@
-module PrototypeFighter.Scripts.Bot.KnockDowns
+module PrototypeFighter.Scripts.Bot.WakeUpStates
 
 open FGScript
-open PrototypeFighter.Scripts
 
-let states =
+let all =
     def PARTIAL {
         def STATE s.LyingDown.FaceUp {
             category KnockDown
@@ -83,84 +82,6 @@ let states =
             action {
                 bringToFront
                 animate a.WakeUp.FaceUpQuick 1 30
-            }
-        }
-
-        def STATE s.WakeUp.RollForward {
-            category Movement
-            stance Stand
-            allow Meta.Block.Grounded
-            cost r.Stamina 100
-
-            action {
-                On ActionBegin { gainCooldown r.Stamina 60<frames> }
-
-                bringToFront
-                set Vel.X 10
-                set Friction 0.2
-
-                On ActionEnd {
-                    clear Vel.X
-                    clear Friction
-                }
-
-                effect Vfx.Blink Target.Self [ Translate(Axis.Y, 50) ]
-                playSound Sfx.Blink
-                animate a.WakeUp.RollForward 1 20
-                throwReaction Punish
-                animate a.WakeUp.RollForward 21 30
-            }
-        }
-
-        def STATE s.WakeUp.RollBackward {
-            category Movement
-            stance Stand
-            allow Meta.Block.Grounded
-            cost r.Stamina 100
-
-            action {
-                On ActionBegin {
-                    gainCooldown r.Stamina 60<frames>
-                    flipFacingSide
-                }
-
-                bringToFront
-                set Vel.X 10
-                set Acc.X -0.4
-
-                On ActionEnd {
-                    clear Vel.X
-                    clear Acc.X
-                    applyFacingSide
-                }
-
-                effect Vfx.Blink Target.Self [ Translate(Axis.Y, 50) ]
-                playSound Sfx.Blink
-                animate a.WakeUp.RollForward 1 20
-                throwReaction Punish
-                animate a.WakeUp.RollForward 21 30
-            }
-        }
-
-        def FUNC "CheckRoll" {
-            If(
-                Query.Input {
-                    command F
-                    hold 15<frames>
-                }
-            ) {
-                requestState s.WakeUp.RollForward
-                pass
-            }
-
-            If(
-                Query.Input {
-                    command B
-                    hold 15<frames>
-                }
-            ) {
-                requestState s.WakeUp.RollBackward
-                pass
             }
         }
     }

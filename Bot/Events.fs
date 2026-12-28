@@ -3,7 +3,7 @@ module PrototypeFighter.Scripts.Bot.Events
 open FGScript
 
 
-let states =
+let all =
     def PARTIAL {
         On INIT { log "INIT: Fight Bot" }
 

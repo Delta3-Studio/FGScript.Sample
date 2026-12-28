@@ -16,14 +16,17 @@ let main =
         hurtVoice Heavy v.Hurt.Heavy
         hurtVoice CounterHit v.Hurt.Counter
 
-        load Base.states
-        load Events.states
-        load Hurts.states
-        load KnockDowns.states
-        load Movement.states
-        load Normals.states
-        load Throws.states
-        load Specials.states
+        load Events.all
+        load HitStunStates.all
+        load GuardStates.all
+        load WakeUpStates.all
+        load KnockDownStates.all
+        load Movement.States.all
+        load Normals.States.all
+        load Specials.States.all
+        load ThrowStates.all
+        load NeutralStates.all
+        load MechanicsStates.all
         load BotAI.main
 
         def RESOURCE r.Stamina {

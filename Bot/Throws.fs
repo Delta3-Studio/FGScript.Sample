@@ -1,10 +1,10 @@
-module PrototypeFighter.Scripts.Bot.Throws
+module PrototypeFighter.Scripts.Bot.ThrowStates
 
 open FGScript
 open PrototypeFighter.Scripts
 open Macros
 
-let states =
+let all =
     def PARTIAL {
         let techWindow = 7<frames>
 
@@ -29,7 +29,7 @@ let states =
                 }
 
                 frame a.RegularThrow.Escape 40
-                effect Vfx.ThrowEscape At.Hand
+                effect Vfx.ThrowEscape { At.Hand }
                 playSound Sfx.Throw.Escape
                 fitAnimate (num 23) a.RegularThrow.Escape 41 70
             }
